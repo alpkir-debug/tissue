@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="blue">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#090c12">
+  <title>TissueBOX</title>
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <!-- FIRST-LAUNCH ONBOARDING (SWIPEABLE) -->
+  <section id="onboarding-view" class="onboarding-view hidden" aria-label="Tanıtım">
+    <div class="onboarding-top">
+      <div class="brand-name"><span class="brand-t">Tissue</span><span class="brand-b">BOX</span></div>
+      <button id="onboarding-skip" type="button" class="onboarding-skip">Atla</button>
+    </div>
+
+    <div id="onboarding-track" class="onboarding-track">
+      <div class="onboarding-slide">
+        <div class="onboarding-hero hero-blue">
+          <img src="icon-blue-128.png" alt="TissueBOX" class="onboarding-logo">
+        </div>
+        <h2>Video kütüphanen tek yerde</h2>
+        <p>Kaydettiğin tüm videolar, önizlemeleri ve bağlantılarıyla her zaman cebinde.</p>
+      </div>
+
+      <div class="onboarding-slide">
+        <div class="onboarding-hero hero-folders">
+          <div class="hero-chip">Tüm Videolar</div>
+          <div class="hero-chip active">Favoriler</div>
+          <div class="hero-chip">İzle Sonra</div>
+        </div>
+        <h2>Soldan açılan klasör menüsü</h2>
+        <p>Sol üstteki menüden veya ekranın sol kenarından sağa kaydırarak klasörlerine anında ulaş.</p>
+      </div>
+
+      <div class="onboarding-slide">
+        <div class="onboarding-hero hero-orange">
+          <img src="icon-128.png" alt="Gizli Kütüphane" class="onboarding-logo">
+        </div>
+        <h2>Normal ve Gizli kütüphane</h2>
+        <p>Özel kütüphanene geçiş yaparken parmak izi doğrulamasıyla ekstra güvenlik sağla.</p>
+      </div>
+    </div>
+
+    <div class="onboarding-bottom">
+      <div id="onboarding-dots" class="onboarding-dots">
+        <span class="ob-dot active"></span>
+        <span class="ob-dot"></span>
+        <span class="ob-dot"></span>
+      </div>
+      <button id="onboarding-next" type="button" class="primary-btn onboarding-next">İleri</button>
+    </div>
+  </section>
+
+  <!-- LOGIN VIEW -->
+  <section id="login-view" class="login-view hidden" aria-label="Giriş">
+    <div class="login-card">
+      <div class="login-brand">
+        <img src="icon-blue-128.png" alt="TissueBOX" class="login-logo">
+        <div>
+          <div class="brand-name"><span class="brand-t">Tissue</span><span class="brand-b">BOX</span></div>
+          <div class="login-sub">Video kütüphanen her yerde</div>
+        </div>
+      </div>
+
+      <form id="login-form" class="login-form">
+        <label class="field">
+          <span>E-posta</span>
+          <input id="login-email" type="email" autocomplete="email" placeholder="ornek@mail.com" required>
+        </label>
+        <label class="field">
+          <span>Şifre</span>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+        </label>
+        <p id="login-error" class="login-error hidden"></p>
+        <button id="login-submit" type="submit" class="primary-btn">Giriş Yap</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN APP VIEW -->
+  <div id="app-view" class="app-view hidden">
+    <!-- Top Header -->
+    <header class="topbar">
+      <button id="menu-btn" type="button" class="icon-btn" aria-label="Klasörler">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+      </button>
+      <div class="topbar-title">
+        <span id="current-folder-name">Tüm Videolar</span>
+        <span id="current-count" class="count-pill">0</span>
+      </div>
+      <div class="topbar-actions">
+        <button id="search-toggle-btn" type="button" class="icon-btn" aria-label="Ara">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>
+          </svg>
+        </button>
+        <button id="add-btn" type="button" class="icon-btn accent-icon-btn" aria-label="Video Ekle">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Collapsible Search Bar -->
+    <div id="search-bar" class="search-bar hidden">
+      <input id="search-input" type="search" placeholder="Video veya site ara...">
+      <button id="search-clear" type="button" class="search-clear">Kapat</button>
+    </div>
+
+    <!-- Status Banner -->
+    <div id="status-bar" class="status-bar hidden"></div>
+
+    <!-- Video Cards Grid -->
+    <main id="content" class="content">
+      <div id="video-grid" class="video-grid"></div>
+      <div id="empty-state" class="empty-state hidden">
+        <p id="empty-title">Burada henüz video yok</p>
+        <p class="empty-sub">Sağ üstteki + butonundan link ekleyebilir veya soldaki menüden klasör değiştirebilirsin.</p>
+      </div>
+    </main>
+
+    <!-- Left Slide-Out Drawer (Folders) -->
+    <div id="drawer-backdrop" class="drawer-backdrop hidden"></div>
+    <aside id="drawer" class="drawer" aria-label="Klasörler Menüsü">
+      <div class="drawer-header">
+        <img id="drawer-logo" src="icon-blue-128.png" alt="TissueBOX" class="drawer-logo">
+        <div class="drawer-brand">
+          <div class="brand-name"><span class="brand-t">Tissue</span><span class="brand-b">BOX</span></div>
+          <div id="user-email" class="drawer-email"></div>
+        </div>
+      </div>
+
+      <div class="drawer-section">
+        <div class="drawer-label">Görünüm</div>
+        <button class="drawer-item" data-folder="__all__" type="button">
+          <span>Tüm Videolar</span>
+          <span class="drawer-count" id="cnt-all">0</span>
+        </button>
+        <button class="drawer-item" data-folder="__unsorted__" type="button">
+          <span>Klasörsüz</span>
+          <span class="drawer-count" id="cnt-unsorted">0</span>
+        </button>
+        <button class="drawer-item" data-folder="__trash__" type="button">
+          <span>Çöp Kutusu</span>
+          <span class="drawer-count" id="cnt-trash">0</span>
+        </button>
+      </div>
+
+      <div class="drawer-section drawer-folders-wrap">
+        <div class="drawer-label">Klasörler</div>
+        <div id="drawer-folders" class="drawer-folders"></div>
+      </div>
+
+      <div class="drawer-footer">
+        <div class="scope-switch">
+          <button id="scope-regular" type="button" class="scope-btn">Normal</button>
+          <button id="scope-private" type="button" class="scope-btn">Gizli</button>
+        </div>
+        <div class="drawer-footer-actions">
+          <button id="sync-btn" type="button" class="ghost-btn">Yenile</button>
+          <button id="logout-btn" type="button" class="ghost-btn danger-text">Çıkış</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Add Video Bottom Sheet -->
+    <div id="add-backdrop" class="sheet-backdrop hidden"></div>
+    <section id="add-sheet" class="bottom-sheet hidden" aria-label="Video Ekle">
+      <div class="sheet-handle"></div>
+      <h3>Video Ekle</h3>
+      <form id="add-form" class="sheet-form">
+        <label class="field">
+          <span>Video Linki (URL)</span>
+          <input id="add-url" type="url" placeholder="https://..." required>
+        </label>
+        <label class="field">
+          <span>Başlık (isteğe bağlı)</span>
+          <input id="add-title" type="text" placeholder="Video başlığı">
+        </label>
+        <label class="field">
+          <span>Klasör</span>
+          <select id="add-folder"></select>
+        </label>
+        <p id="add-error" class="login-error hidden"></p>
+        <div class="sheet-actions">
+          <button id="add-cancel" type="button" class="ghost-btn">İptal</button>
+          <button id="add-submit" type="submit" class="primary-btn">Kaydet</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Card Actions Bottom Sheet -->
+    <div id="card-backdrop" class="sheet-backdrop hidden"></div>
+    <section id="card-sheet" class="bottom-sheet hidden" aria-label="Video Seçenekleri">
+      <div class="sheet-handle"></div>
+      <h3 id="card-sheet-title" class="sheet-title-clamp">Video</h3>
+      <div class="sheet-menu">
+        <button id="card-open-btn" type="button" class="sheet-menu-btn">Tarayıcıda Aç</button>
+        <button id="card-trash-btn" type="button" class="sheet-menu-btn danger-text">Çöp Kutusuna Taşı</button>
+        <button id="card-cancel-btn" type="button" class="sheet-menu-btn">Vazgeç</button>
+      </div>
+    </section>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
