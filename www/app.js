@@ -17,7 +17,8 @@
     thumbs: new Map(), // videoId -> dataURL/url
     selectedFolder: "__all__",
     search: "",
-    activeCard: null
+    activeCard: null,
+    authMode: "signin"
   };
 
   const $ = (id) => document.getElementById(id);
@@ -484,35 +485,72 @@
   }
 
   // Event bindings
+  function setAuthMode(mode) {
+    state.authMode = mode;
+    const isUp = mode === "signup";
+    $("tab-signin").classList.toggle("active", !isUp);
+    $("tab-signup").classList.toggle("active", isUp);
+    $("login-submit").textContent = isUp ? "Hesap Oluştur" : "Giriş Yap";
+    $("login-error").classList.add("hidden");
+    $("login-success").classList.add("hidden");
+  }
+
+  $("tab-signin").addEventListener("click", () => setAuthMode("signin"));
+  $("tab-signup").addEventListener("click", () => setAuthMode("signup"));
+
   $("login-form").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const isUp = state.authMode === "signup";
     const btn = $("login-submit");
     const errEl = $("login-error");
+    const okEl = $("login-success");
     errEl.classList.add("hidden");
+    okEl.classList.add("hidden");
     btn.disabled = true;
-    btn.textContent = "Giriş yapılıyor...";
+    btn.textContent = isUp ? "Hesap oluşturuluyor..." : "Giriş yapılıyor...";
     try {
-      const data = await api("/auth/v1/token?grant_type=password", {
-        method: "POST",
-        body: {
-          email: $("login-email").value.trim(),
-          password: $("login-password").value
+      const email = $("login-email").value.trim();
+      const password = $("login-password").value;
+      if (isUp) {
+        const data = await api("/auth/v1/signup", {
+          method: "POST",
+          body: { email, password }
+        });
+        if (data && data.access_token && data.user) {
+          saveSession({
+            accessToken: data.access_token,
+            refreshToken: data.refresh_token,
+            userId: data.user.id,
+            email: data.user.email,
+            expiresAt: Date.now() + Math.max(60, data.expires_in - 60) * 1000
+          });
+          await loadLibrary();
+        } else {
+          okEl.textContent = "Hesabın oluşturuldu! E-postana gelen doğrulama linkine tıkladıktan sonra Giriş Yap sekmesinden giriş yapabilirsin.";
+          okEl.classList.remove("hidden");
+          setAuthMode("signin");
+          okEl.classList.remove("hidden");
         }
-      });
-      saveSession({
-        accessToken: data.access_token,
-        refreshToken: data.refresh_token,
-        userId: data.user.id,
-        email: data.user.email,
-        expiresAt: Date.now() + Math.max(60, data.expires_in - 60) * 1000
-      });
-      await loadLibrary();
+      } else {
+        const data = await api("/auth/v1/token?grant_type=password", {
+          method: "POST",
+          body: { email, password }
+        });
+        saveSession({
+          accessToken: data.access_token,
+          refreshToken: data.refresh_token,
+          userId: data.user.id,
+          email: data.user.email,
+          expiresAt: Date.now() + Math.max(60, data.expires_in - 60) * 1000
+        });
+        await loadLibrary();
+      }
     } catch (err) {
-      errEl.textContent = err.message || "Giriş başarısız.";
+      errEl.textContent = err.message || (isUp ? "Kayıt başarısız." : "Giriş başarısız.");
       errEl.classList.remove("hidden");
     } finally {
       btn.disabled = false;
-      btn.textContent = "Giriş Yap";
+      btn.textContent = state.authMode === "signup" ? "Hesap Oluştur" : "Giriş Yap";
     }
   });
 
@@ -542,10 +580,14 @@
     if (!t || touchStartX === null) return;
     const dx = t.clientX - touchStartX;
     const dy = Math.abs(t.clientY - touchStartY);
-    if (touchStartX < 36 && dx > 60 && dy < 50 && !$("app-view").classList.contains("hidden")) {
-      openDrawer();
-    } else if ($("drawer").classList.contains("open") && dx < -60 && dy < 50) {
-      closeDrawer();
+    const appVisible = !$("app-view").classList.contains("hidden");
+    const sheetOpen = !$("add-sheet").classList.contains("hidden") || !$("card-sheet").classList.contains("hidden");
+    if (appVisible && !sheetOpen) {
+      if (!$("drawer").classList.contains("open") && dx > 65 && dy < 45 && dx > dy * 1.4) {
+        openDrawer();
+      } else if ($("drawer").classList.contains("open") && dx < -60 && dy < 50) {
+        closeDrawer();
+      }
     }
     touchStartX = null;
   }, { passive: true });
@@ -661,6 +703,17 @@
   $("card-open-btn").addEventListener("click", () => {
     if (state.activeCard?.url) window.open(state.activeCard.url, "_blank", "noopener,noreferrer");
     closeCardSheet();
+  });
+  $("card-copy-btn").addEventListener("click", async () => {
+    const url = state.activeCard?.url;
+    closeCardSheet();
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      showStatus("Link kopyalandı — gizli sekmeye yapıştırabilirsin.", 2600);
+    } catch (_) {
+      showStatus("Link kopyalanamadı.", 2200);
+    }
   });
   $("card-trash-btn").addEventListener("click", async () => {
     const v = state.activeCard;
